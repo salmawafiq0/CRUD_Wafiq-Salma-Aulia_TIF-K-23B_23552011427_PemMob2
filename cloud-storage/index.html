@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Cloud Storage (Mock)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        .info-box {
+            background: #e6fffa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #11998e;
+        }
+
+        .info-box h3 {
+            color: #11998e;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #333;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        .cloud-status {
+            background: #11998e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-container {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #11998e;
+            box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #11998e;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #0d7a6f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 0;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tasks-header h2 {
+            color: #333;
+        }
+
+        .task-count {
+            background: #11998e;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .task-card:hover {
+            border-color: #11998e;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .task-card.completed {
+            background: #f0fff4;
+            border-color: #48bb78;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .task-title {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: 600;
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            color:
+            #999;
+        }
+
+        .task-description {
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.6;
+        font-size: 1em;
+    }
+
+    .task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 0.9em;
+        color: #999;
+        margin-bottom: 15px;
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-completed {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: #999;
+    }
+
+    .empty-state-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5em;
+        margin-bottom: 10px;
+    }
+
+    .edit-form {
+        background: #f7fafc;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #48bb78;
+    }
+
+    .alert-error {
+        background: #fee;
+        color: #c53030;
+        border: 1px solid #f56565;
+    }
+
+    .console-log {
+        background: #1a202c;
+        color: #68d391;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+        margin-top: 20px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .console-log-title {
+        color: #cbd5e0;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>☁️ Task Manager</h1>
+        <p class="subtitle">CRUD Application dengan Cloud Storage (Mock Simulation)</p>
+    <div class="cloud-status">
+        ☁️ Status: Connected to Mock Cloud
+    </div>
+
+    <div class="info-box">
+        <h3>ℹ️ Tentang Cloud Storage (Simulasi)</h3>
+        <p><strong>Perbedaan dengan Local Storage:</strong></p>
+        <ul>
+            <li>✅ Data tersimpan di "cloud" (server) - dalam simulasi ini menggunakan memori</li>
+            <li>✅ Bisa diakses dari device berbeda (jika real cloud)</li>
+            <li>✅ Kapasitas lebih besar</li>
+            <li>✅ Butuh koneksi internet (untuk real cloud)</li>
+            <li>⚠️ Ini adalah SIMULASI untuk menunjukkan konsep cloud storage</li>
+        </ul>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox"></div>
+
+    <!-- Form Tambah Task -->
+    <div class="form-container">
+        <h3 class="form-title">➕ Tambah Task Baru</h3>
+        <div class="form-group">
+            <label for="taskTitle">Judul Task *</label>
+            <input type="text" id="taskTitle" placeholder="Contoh: Deploy aplikasi ke server" required>
+        </div>
+        <div class="form-group">
+            <label for="taskDescription">Deskripsi</label>
+            <textarea id="taskDescription" placeholder="Jelaskan detail task Anda..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus">
+                <option value="pending">⏳ Pending</option>
+                <option value="completed">✅ Completed</option>
+            </select>
+        </div>
+        <button class="btn-primary" onclick="createTask()">
+            ☁️ Simpan ke Cloud
+        </button>
+    </div>
+
+    <!-- Daftar Task -->
+    <div class="tasks-header">
+        <h2>📝 Daftar Task dari Cloud</h2>
+        <span class="task-count" id="taskCount">0 task</span>
+    </div>
+    <div id="tasksList"></div>
+
+    <!-- Console Log -->
+    <div class="console-log">
+        <div class="console-log-title">📡 Cloud API Activity Log:</div>
+        <div id="consoleLog">Waiting for operations...</div>
+    </div>
+</div>
+
+<script>
+    // ========================================
+    // SIMULASI CLOUD STORAGE API
+    // ========================================
+    const CloudStorage = {
+        data: {}, // Simulasi database cloud
+        logs: [],
+
+        log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            this.logs.unshift(`[${timestamp}] ${message}`);
+            if (this.logs.length > 10) this.logs.pop();
+            document.getElementById('consoleLog').innerHTML = this.logs.join('<br>');
+        },
+
+        async set(key, value) {
+            // Simulasi delay network
+            await this.delay(100);
+            this.data[key] = value;
+            this.log(`☁️ CLOUD SET: Saved "${key}" to cloud storage`);
+            return { success: true, key: key };
+        },
+
+        async get(key) {
+            await this.delay(50);
+            const value = this.data[key];
+            this.log(`☁️ CLOUD GET: Retrieved "${key}" from cloud`);
+            return value;
+        },
+
+        async delete(key) {
+            await this.delay(50);
+            delete this.data[key];
+            this.log(`☁️ CLOUD DELETE: Removed "${key}" from cloud`);
+            return { success: true };
+        },
+
+        async list() {
+            await this.delay(50);
+            const keys = Object.keys(this.data).filter(k => k.startsWith('task:'));
+            this.log(`☁️ CLOUD LIST: Found ${keys.length} tasks in cloud`);
+            return keys;
+        },
+
+        delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    };
+
+    // ========================================
+    // INISIALISASI DATA
+    // ========================================
+    let tasks = [];
+
+    // ========================================
+    // FUNGSI LOAD DATA DARI CLOUD
+    // ========================================
+    async function loadTasksFromCloud() {
+        try {
+            const keys = await CloudStorage.list();
+            tasks = [];
+            
+            for (const key of keys) {
+                const data = await CloudStorage.get(key);
+                if (data) {
+                    tasks.push(JSON.parse(data));
+                }
+            }
+            
+            tasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            renderTasks();
+        } catch (error) {
+            console.error('Error loading tasks:', error);
+        }
+    }
+
+    // ========================================
+    // FUNGSI TAMPILKAN ALERT
+    // ========================================
+    function showAlert(message, type) {
+        const alertBox = document.getElementById('alertBox');
+        alertBox.innerHTML = `
+            <div class="alert alert-${type}">
+                ${message}
+            </div>
+        `;
+        setTimeout(() => {
+            alertBox.innerHTML = '';
+        }, 3000);
+    }
+
+    // ========================================
+    // FUNGSI RENDER/TAMPILKAN TASKS
+    // ========================================
+    function renderTasks() {
+        const tasksList = document.getElementById('tasksList');
+        const taskCount = document.getElementById('taskCount');
+        
+        taskCount.textContent = `${tasks.length} task${tasks.length !== 1 ? 's' : ''}`;
+
+        if (tasks.length === 0) {
+            tasksList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">☁️</div>
+                    <h3>Belum ada task di cloud!</h3>
+                    <p>Mulai tambahkan task baru, data akan tersimpan di cloud storage.</p>
+                </div>
+            `;
+            return;
+        }
+
+        tasksList.innerHTML = tasks.map(task => `
+            <div class="task-card ${task.status === 'completed' ? 'completed' : ''}" id="task-${task.id}">
+                <div class="task-header">
+                    <div class="task-title ${task.status === 'completed' ? 'completed' : ''}">
+                        ${task.title}
+                    </div>
+                </div>
+                ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                <div class="task-meta">
+                    <span class="status-badge status-${task.status}">
+                        ${task.status === 'completed' ? '✅' : '⏳'} ${task.status === 'completed' ? 'Selesai' : 'Pending'}
+                    </span>
+                    <span>📅 Dibuat: ${formatDate(task.createdAt)}</span>
+                    <span>🕒 Update: ${formatTime(task.updatedAt)}</span>
+                    <span>☁️ Cloud ID: ${task.id.substring(0, 8)}</span>
+                </div>
+                <div class="task-actions">
+                    <button class="btn-warning btn-small" onclick="startEdit('${task.id}')">
+                        ✏️ Edit
+                    </button>
+                    <button class="btn-success btn-small" onclick="toggleStatus('${task.id}')">
+                        ${task.status === 'completed' ? '↩️ Buka Kembali' : '✅ Selesaikan'}
+                    </button>
+                    <button class="btn-danger btn-small" onclick="deleteTask('${task.id}')">
+                        🗑️ Hapus
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ========================================
+    // FUNGSI CREATE - TAMBAH TASK BARU
+    // ========================================
+    async function createTask() {
+        const title = document.getElementById('taskTitle').value.trim();
+        const description = document.getElementById('taskDescription').value.trim();
+        const status = document.getElementById('taskStatus').value;
+
+        if (!title) {
+            showAlert('❌ Judul task harus diisi!', 'error');
+            return;
+        }
+
+        const task = {
+            id: Date.now().toString(),
+            title: title,
+            description: description,
+            status: status,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        // Simpan ke cloud
+        await CloudStorage.set(`task:${task.id}`, JSON.stringify(task));
+
+        // Reload dari cloud
+        await loadTasksFromCloud();
+
+        // Bersihkan form
+        document.getElementById('taskTitle').value = '';
+        document.getElementById('taskDescription').value = '';
+        document.getElementById('taskStatus').value = 'pending';
+
+        showAlert('✅ Task berhasil disimpan ke cloud!', 'success');
+    }
+
+    // ========================================
+    // FUNGSI UPDATE - EDIT TASK
+    // ========================================
+    function startEdit(id) {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+
+        const taskCard = document.getElementById(`task-${id}`);
+        taskCard.innerHTML = `
+            <div class="edit-form">
+                <h4 style="margin-bottom: 15px; color: #333;">✏️ Edit Task (Cloud)</h4>
+                <div class="form-group">
+                    <label>Judul Task *</label>
+                    <input type="text" id="edit-title-${id}" value="${task.title}">
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi</label>
+                    <textarea id="edit-desc-${id}">${task.description || ''}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="edit-status-${id}">
+                        <option value="pending" ${task.status === 'pending' ? 'selected' : ''}>⏳ Pending</option>
+                        <option value="completed" ${task.status === 'completed' ? 'selected' : ''}>✅ Completed</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-success btn-small" onclick="saveEdit('${id}')">
+                        ☁️ Update ke Cloud
+                    </button>
+                    <button class="btn-secondary btn-small" onclick="renderTasks()">
+                        ❌ Batal
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async function saveEdit(id) {
+        const title = document.getElementById(`edit-title-${id}`).value.trim();
+        const description = document.getElementById(`edit-desc-${id}`).value.trim();
+        const status = document.getElementById(`edit-status-${id}`).value;
+
+        if (!title) {
+            showAlert('❌ Judul task tidak boleh kosong!', 'error');
+            return;
+        }
+
+        const taskIndex = tasks.findIndex(t => t.id === id);
+        tasks[taskIndex] = {
+            ...tasks[taskIndex],
+            title: title,
+            description: description,
+            status: status,
+            updatedAt: new Date().toISOString()
+        };
+
+        // Update di cloud
+        await CloudStorage.set(`task:${id}`, JSON.stringify(tasks[taskIndex]));
+
+        renderTasks();
+        showAlert('✅ Task berhasil diupdate di cloud!', 'success');
+    }
+
+    // ========================================
+    // FUNGSI TOGGLE STATUS
+    // ========================================
+    async function toggleStatus(id) {
+        const taskIndex = tasks.findIndex(t => t.id === id);
+        tasks[taskIndex].status = tasks[taskIndex].status === 'completed' ? 'pending' : 'completed';
+        tasks[taskIndex].updatedAt = new Date().toISOString();
+
+        // Update di cloud
+        await CloudStorage.set(`task:${id}`, JSON.stringify(tasks[taskIndex]));
+
+        renderTasks();
+        showAlert('✅ Status task berhasil diubah di cloud!', 'success');
+    }
+
+    // ========================================
+    // FUNGSI DELETE - HAPUS TASK
+    // ========================================
+    async function deleteTask(id) {
+        if (!confirm('❓ Yakin ingin menghapus task ini dari cloud?')) return;
+        
+        // Hapus dari cloud
+        await CloudStorage.delete(`task:${id}`);
+
+        // Reload dari cloud
+        await loadTasksFromCloud();
+        showAlert('✅ Task berhasil dihapus dari cloud!', 'success');
+    }
+
+    // ========================================
+    // HELPER FUNCTIONS
+    // ========================================
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return date.toLocaleDateString('id-ID', options);
+    }
+
+    function formatTime(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleTimeString('id-ID');
+    }
+
+    // ========================================
+    // LOAD SAAT HALAMAN DIBUKA
+    // ========================================
+    loadTasksFromCloud();
+</script>
+</body>
+</html>
